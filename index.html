@@ -231,9 +231,9 @@ function renderResult(){
     const r = shiftReason(sel, method, S);
     if (r && r.hol.length) {
       const names = [...new Set(r.hol.map(d => HOLIDAY_NAMES[key(d)]))].join('、');
-      h += `<div class="alert"><strong>提醒：</strong>你選的日期剛好遇到 ${r.hol.map(mdw).join('、')}${names}不出貨，所以要提前到 ${mdw(S)} 寄出，送達時間也會跟著提早到 ${arrText(S, method)} 之間。</div>`;
+      h += `<div class="alert"><strong>提醒：</strong>你選的日期剛好遇到 ${r.hol.map(mdw).join('、')}${names}不出貨，所以要提前到 <span style="white-space:nowrap">${mdw(S)} 寄出</span>，送達時間也會跟著提早到 <span style="white-space:nowrap">${arrText(S, method)} 之間。</span></div>`;
     } else if (r && r.weekend) {
-      h += `<div class="alert"><strong>提醒：</strong>週末不出貨，所以要提前到 ${mdw(S)} 寄出，送達時間也會跟著提早到 ${arrText(S, method)} 之間。</div>`;
+      h += `<div class="alert"><strong>提醒：</strong>週末不出貨，所以要提前到 <span style="white-space:nowrap">${mdw(S)} 寄出</span>，送達時間也會跟著提早到 <span style="white-space:nowrap">${arrText(S, method)} 之間。</span></div>`;
     }
     h += `<div class="range">📦 實際哪天送到依物流配送為準，建議預留一點緩衝</div>`;
     if (opts.length > 1) {
