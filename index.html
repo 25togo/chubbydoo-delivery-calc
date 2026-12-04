@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>幾號會到？寄出日計算機｜chubby doo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --caramel:#A8734E; --caramel-d:#7E5235; --cream:#F8DA89; --cream-l:#FFF4D6;
+  --paper:#FFFBF2; --ink:#4A3426; --mute:#9A8574; --line:#EADBC4;
+  --ok:#5E8C4A; --warn:#C0583A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:"Noto Sans TC",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;background:var(--paper);border-radius:28px;padding:28px 22px 24px;border:2px solid var(--line)}
+.eyebrow{font-family:"Zen Maru Gothic","Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.25em;font-size:12px;color:var(--caramel);text-align:center}
+h1{font-family:"Zen Maru Gothic","Noto Sans TC",sans-serif;font-weight:900;font-size:30px;color:var(--caramel-d);text-align:center;margin:6px 0 6px;text-shadow:0 3px 0 var(--cream)}
+.sub{text-align:center;font-size:14px;color:var(--mute);margin-bottom:22px}
+.step{font-weight:700;font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--caramel);color:#fff;font-size:12px}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.m{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 10px;text-align:center;cursor:pointer;transition:.15s;font:inherit;color:inherit}
+.m .n{font-weight:900;font-size:17px}
+.m .d{font-size:12.5px;color:var(--mute);margin-top:2px}
+.m.on{border-color:var(--caramel);background:var(--cream-l);box-shadow:0 3px 0 var(--caramel)}
+.m.on .d{color:var(--caramel-d)}
+.cal{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 12px 8px;margin-bottom:18px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal-h span{font-weight:900;font-size:16px}
+.nav{border:0;background:var(--cream-l);color:var(--caramel-d);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;font-weight:900}
+.nav:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.wk{font-size:12px;color:var(--mute);padding:4px 0}
+.day{aspect-ratio:1/1;border:0;background:none;border-radius:50%;font:inherit;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer;position:relative}
+.day:hover:not(:disabled){background:var(--cream-l)}
+.day:disabled{color:#D9CBBB;cursor:default}
+.day.today::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--caramel)}
+.day.sel,.day.sel:hover{background:var(--caramel)!important;color:#fff;font-weight:900}
+.res{border-radius:20px;padding:18px 18px 16px;background:var(--cream-l);border:2px dashed var(--cream);min-height:var(--resh,0px)}
+.res.empty{display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;line-height:1.8}
+.res .lab{font-size:13px;color:var(--mute)}
+.res .big{font-family:"Zen Maru Gothic","Noto Sans TC",sans-serif;font-weight:900;font-size:26px;color:var(--caramel-d);margin:2px 0 4px;line-height:1.35}
+.res .big em{font-style:normal;background:linear-gradient(transparent 60%,var(--cream) 60%)}
+.res .arr{font-size:15px;font-weight:700}
+.res .arr .ok{color:var(--ok)}
+.range{font-size:13px;color:var(--caramel-d);background:#fff;border-radius:10px;padding:6px 10px;margin-top:8px;display:inline-block}
+.list{margin:14px 0 4px;border-top:1px solid var(--line);padding-top:10px}
+.list .t{font-size:13px;color:var(--mute);margin-bottom:6px}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:5px 2px;border-bottom:1px dotted var(--line)}
+.row:last-child{border-bottom:0}
+.row .s{font-weight:700}
+.row.first .s::after{content:"最晚";font-size:11px;font-weight:700;color:#fff;background:var(--caramel);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.btn{display:block;width:100%;margin-top:12px;border:0;border-radius:999px;padding:13px;font:inherit;font-weight:900;font-size:16px;background:var(--caramel);color:#fff;cursor:pointer;box-shadow:0 3px 0 var(--caramel-d)}
+.btn.ghost{background:#fff;color:var(--caramel-d);border:2px solid var(--caramel);box-shadow:none}
+.alert{background:#fff;border-left:4px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.6}
+.alert strong{color:var(--warn)}
+.note{font-size:12.5px;color:var(--mute);margin-top:14px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="eyebrow">DELIVERY CALCULATOR</div>
+  <h1>想哪天收到？</h1>
+  <p class="sub">選好寄送方式和收貨日，幫你算要選哪天寄出</p>
+
+  <div class="step"><b>1</b>寄送方式</div>
+  <div class="methods" id="methods"></div>
+
+  <div class="step"><b>2</b>想在哪天收到</div>
+  <div class="cal">
+    <div class="cal-h"><button class="nav" id="prev" aria-label="上個月">‹</button><span id="mon"></span><button class="nav" id="next" aria-label="下個月">›</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="res" id="res"></div>
+  <p class="note" id="note"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 設定：網址參數可覆蓋 =====
+   ?temp=frozen        冷凍（預設常溫）
+   &first=2026-11-30   最早寄出日（選填）
+   &last=2026-12-23    最晚寄出日（選填）
+   &lead=1             今天下單，最快幾個出貨日後寄（預設 1＝下一個出貨日）
+   &off=2027-01-04     額外不出貨日，逗號分隔
+   &from=xxx           GA 來源標記                                  */
+const Q = new URLSearchParams(location.search);
+const TEMP = Q.get('temp') === 'frozen' ? 'frozen' : 'ambient';
+const TRANSIT = {               // 寄出後第幾天到（最快, 最慢）
+  ambient: { cat: [1, 2], seven: [3, 4] },
+  frozen:  { cat: [1, 2], seven: [4, 6] },
+}[TEMP];
+const METHODS = [
+  { id: 'cat',   name: '黑貓宅配',    short: '黑貓' },
+  { id: 'seven', name: '7-11 店到店', short: '7-11' },
+];
+// 不出貨日（國定假日，依人事總處行事曆）
+const HOLIDAY_NAMES = {
+  '2026-12-25':'行憲紀念日',
+  '2027-01-01':'元旦',
+  '2027-02-04':'春節連假','2027-02-05':'春節連假','2027-02-08':'春節連假','2027-02-09':'春節連假','2027-02-10':'春節連假',
+  '2027-03-01':'和平紀念日補假','2027-04-05':'清明節','2027-04-06':'兒童節補假','2027-04-30':'勞動節補假',
+  '2027-06-09':'端午節','2027-09-15':'中秋節','2027-09-28':'教師節','2027-10-11':'國慶日補假','2027-10-25':'光復節',
+  '2027-12-24':'行憲紀念日補假','2027-12-31':'元旦補假',
+};
+(Q.get('off') || '').split(',').filter(Boolean).forEach(k => { HOLIDAY_NAMES[k] = HOLIDAY_NAMES[k] || '店休'; });
+const HOLIDAYS = new Set(Object.keys(HOLIDAY_NAMES));
+const FIRST = Q.get('first') ? parse(Q.get('first')) : null;
+const LAST  = Q.get('last')  ? parse(Q.get('last'))  : null;
+const LEAD  = Math.max(0, parseInt(Q.get('lead') ?? '1', 10) || 0);
+const WK = '日一二三四五六';
+if (Q.get('embed')) document.documentElement.style.setProperty('--resh', '470px');
+
+function parse(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function key(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function add(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function md(d){ return `${d.getMonth()+1}/${d.getDate()}`; }
+function mdw(d){ return `${md(d)}（${WK[d.getDay()]}）`; }
+function isShipDay(d){ const w = d.getDay(); return w !== 0 && w !== 6 && !HOLIDAYS.has(key(d)); }
+
+// 台北時間的今天
+const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+// 今天下單最快可寄出日
+function earliestShip(){
+  let d = new Date(TODAY), n = 0;
+  if (LEAD === 0 && isShipDay(d)) return clampFirst(d);
+  while (n < LEAD) { d = add(d, 1); if (isShipDay(d)) n++; }
+  return clampFirst(d);
+}
+function clampFirst(d){
+  if (FIRST && d < FIRST) { d = new Date(FIRST); while (!isShipDay(d)) d = add(d, 1); }
+  return d;
+}
+const EARLIEST = earliestShip();
+
+// 收貨日 T、方式 m → 來得及的寄出日（由晚到早）
+function shipOptions(T, m){
+  const out = [];
+  const maxT = TRANSIT[m][1];
+  let d = add(T, -maxT);
+  if (LAST && d > LAST) d = new Date(LAST);
+  while (d >= EARLIEST && out.length < 3) {
+    if (isShipDay(d)) out.push(d);
+    d = add(d, -1);
+  }
+  return out;
+}
+// 理想寄出日（收貨日往回推）若不是出貨日，找出原因
+function shiftReason(T, m, S){
+  const ideal = add(T, -TRANSIT[m][1]);
+  if (+ideal === +S || (LAST && ideal > LAST)) return null;
+  const hol = [];
+  let weekend = false;
+  for (let d = new Date(ideal); d > S; d = add(d, -1)) {
+    if (HOLIDAYS.has(key(d))) hol.push(d); else if (d.getDay() === 0 || d.getDay() === 6) weekend = true;
+  }
+  return { ideal, hol, weekend };
+}
+function arrival(S, m){ const [a,b] = TRANSIT[m]; return [add(S,a), add(S,b)]; }
+function arrText(S, m){ const [a,b] = arrival(S,m); return `${md(a)}～${md(b)}`; }
+
+// ===== 畫面 =====
+let method = 'cat', sel = null;
+let view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+const minView = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+const maxView = new Date(TODAY.getFullYear(), TODAY.getMonth() + 3, 1);
+const minPick = add(EARLIEST, TRANSIT.cat[0]);   // 最快可能收到的日子
+
+const $ = id => document.getElementById(id);
+function renderMethods(){
+  $('methods').innerHTML = METHODS.map(x =>
+    `<button class="m ${x.id===method?'on':''}" data-m="${x.id}">
+       <div class="n">${x.name}</div>
+       <div class="d">寄出後 ${TRANSIT[x.id][0]}～${TRANSIT[x.id][1]} 天到</div>
+     </button>`).join('');
+  $('methods').querySelectorAll('.m').forEach(b => b.onclick = () => { method = b.dataset.m; renderMethods(); renderResult(); });
+}
+function renderCal(){
+  $('mon').textContent = `${view.getFullYear()} 年 ${view.getMonth()+1} 月`;
+  $('prev').disabled = view <= minView;
+  $('next').disabled = view >= maxView;
+  let h = [...WK].map(w => `<div class="wk">${w}</div>`).join('');
+  const startPad = view.getDay();
+  const days = new Date(view.getFullYear(), view.getMonth()+1, 0).getDate();
+  for (let i = 0; i < startPad; i++) h += '<div></div>';
+  for (let i = 1; i <= days; i++) {
+    const d = new Date(view.getFullYear(), view.getMonth(), i);
+    const cls = ['day'];
+    if (+d === +TODAY) cls.push('today');
+    if (sel && +d === +sel) cls.push('sel');
+    h += `<button class="${cls.join(' ')}" data-d="${key(d)}" ${d < minPick ? 'disabled' : ''}>${i}</button>`;
+  }
+  $('grid').innerHTML = h;
+  $('grid').querySelectorAll('.day:not(:disabled)').forEach(b => b.onclick = () => { sel = parse(b.dataset.d); renderCal(); renderResult(); });
+}
+$('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()-1, 1); renderCal(); };
+$('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth()+1, 1); renderCal(); };
+
+function renderResult(){
+  const box = $('res');
+  if (!sel) { box.className = 'res empty'; box.innerHTML = '👆 點上面日曆選收貨日<br>這裡會告訴你要選哪天寄出'; report(); return; }
+  box.className = 'res';
+  const M = METHODS.find(x => x.id === method);
+  const opts = shipOptions(sel, method);
+  let h = `<div class="lab">想在 ${mdw(sel)} 前用 ${M.name} 收到</div>`;
+
+  if (opts.length) {
+    const S = opts[0];
+    h += `<div class="big">請選 <em>${mdw(S)}</em> 寄出</div>`;
+    h += `<div class="arr">${M.short}預計 <span class="ok">${arrText(S, method)} 之間</span>送達</div>`;
+    const r = shiftReason(sel, method, S);
+    if (r && r.hol.length) {
+      const names = [...new Set(r.hol.map(d => HOLIDAY_NAMES[key(d)]))].join('、');
+      h += `<div class="alert"><strong>提醒：</strong>你選的日期剛好遇到 ${r.hol.map(mdw).join('、')}${names}不出貨，所以要提前到 ${mdw(S)} 寄出，送達時間也會跟著提早到 ${arrText(S, method)} 之間。</div>`;
+    } else if (r && r.weekend) {
+      h += `<div class="alert"><strong>提醒：</strong>週末不出貨，所以要提前到 ${mdw(S)} 寄出，送達時間也會跟著提早到 ${arrText(S, method)} 之間。</div>`;
+    }
+    h += `<div class="range">📦 實際哪天送到依物流配送為準，建議預留一點緩衝</div>`;
+    if (opts.length > 1) {
+      h += `<div class="list"><div class="t">那天額滿的話，往前選也來得及：</div>`;
+      h += opts.map((d,i) => `<div class="row ${i===0?'first':''}"><span class="s">${mdw(d)} 寄出</span><span>${arrText(d, method)} 之間送達</span></div>`).join('');
+      h += `</div>`;
+    }
+    box.innerHTML = h;
+  } else {
+    const other = method === 'seven' ? shipOptions(sel, 'cat') : [];
+    if (other.length) {
+      const S = other[0];
+      h += `<div class="big">7-11 來不及了</div>`;
+      h += `<div class="alert"><strong>改選黑貓還趕得上！</strong><br>選 ${mdw(S)} 寄出，黑貓預計 ${arrText(S,'cat')} 之間送達。</div>`;
+      h += `<button class="btn" id="sw">改用黑貓宅配</button>`;
+      box.innerHTML = h;
+      $('sw').onclick = () => { method = 'cat'; renderMethods(); renderResult(); };
+    } else {
+      const S = EARLIEST, m2 = 'cat';
+      h += `<div class="big">時間有點趕，宅配來不及了</div>`;
+      h += `<div class="alert">今天下單，最快 ${mdw(S)} 寄出，黑貓預計 ${arrText(S,m2)} 之間送達，不一定趕得上 ${md(sel)}。<br>真的急的話，歡迎私訊我們一起想辦法！</div>`;
+      box.innerHTML = h;
+    }
+  }
+  report();
+}
+
+function copy(t){
+  const done = () => toast('已複製，下單時規格請選這天');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+  function fallback(){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); done(); }
+}
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
+
+$('note').innerHTML =
+  `＊出貨日為週一到週五（國定假日除外）${LAST ? `，最後寄出日 ${mdw(LAST)}` : ''}。<br>` +
+  `＊今天下單最快 ${mdw(EARLIEST)} 寄出。送達天數為物流預估，偏遠地區與離島會再多 1～2 天。`;
+
+// 回報高度給外層 iframe
+const report = () => parent.postMessage({ cdship: 'h', h: Math.ceil(document.documentElement.scrollHeight) }, '*');
+new ResizeObserver(report).observe(document.body);
+
+renderMethods(); renderCal(); renderResult();
+</script>
+</body>
+</html>
