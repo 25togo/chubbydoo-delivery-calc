@@ -167,7 +167,10 @@
     btn.type = 'button';
     btn.onclick = function () { openPicker(input, note, btn); };
     wrap.appendChild(btn); wrap.appendChild(note);
-    input.insertAdjacentElement('afterend', wrap);
+    // 官網的輸入框外面包一層橫排容器，按鈕要放到那層下面，不然會擠在欄位右邊
+    var host = input.parentElement;
+    host = host.children.length === 1 && /flex/.test(getComputedStyle(host).display) ? host : input;
+    host.insertAdjacentElement('afterend', wrap);
     input.__cdfs = wrap;
   }
   function scan() {
