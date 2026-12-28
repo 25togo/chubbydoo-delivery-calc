@@ -1,6 +1,7 @@
 /* 購物車：選過的寄出日已經過了（規格每天早上會刪）→ 底部出現提示，一鍵改成最近可寄的日期
    - 判斷：購物車商品的 variation_id 已不在該商品目前的規格裡，且該商品有「M/D 寄出」規格
-   - 一張訂單只能一個出貨日 → 車裡有還沒過期的日期就跟它同一天，否則挑所有過期商品都有的最早一天
+   - 一張訂單依最晚的寄出日一起出貨 → 跟車裡最晚那天；那天沒貨就往後找最早有貨的一天
+   - 全部都過期 → 挑大家都有貨的最早一天
    - 數量不變；不自動改，要客人按（可能是算好日子的禮物） */
 (function () {
   if (window.__cdfix || (!/^\/cart/.test(location.pathname) && !window.CDFIX_DEMO)) return;
@@ -46,8 +47,10 @@
     var days = Object.keys(stale[0].opts).map(Number).filter(function (d) {
       return stale.every(function (s) { return s.opts[d]; });
     }).sort(function (a, b) { return a - b; });
-    var target = keep !== null ? (days.indexOf(keep) >= 0 ? keep : null) : (days.length ? days[0] : null);
-    return { stale: stale, target: target, text: target === null ? '' : label(stale[0].opts[target]).trim() };
+    // 有些商品要更後面才有貨：從車裡最晚那天（含）往後，找過期商品都有貨的最早一天
+    if (keep !== null) days = days.filter(function (d) { return d >= keep; });
+    var target = days.length ? days[0] : null;
+    return { stale: stale, target: target, together: keep !== null && target === keep, text: target === null ? '' : label(stale[0].opts[target]).trim() };
   }
 
   function show(p) {
@@ -59,7 +62,7 @@
     var box = document.createElement('div'), msg = document.createElement('p');
     box.className = 'cdfix'; box.setAttribute('role', 'status');
     msg.textContent = '購物車裡有 ' + p.stale.length + ' 項商品，當初選的寄出日已經過了，' +
-      (p.target === null ? '請刪除後重新選擇寄出日。' : '要改成最近可以寄的日期嗎？');
+      (p.target === null ? '請刪除後重新選擇寄出日。' : p.together ? '一張訂單會依車裡最晚的寄出日一起出貨，要改成 ' + p.text + '嗎？' : '最早有貨的是 ' + p.text + '，要改成這天嗎？');
     box.appendChild(msg);
     var no = document.createElement('button'); no.type = 'button'; no.className = 'no'; no.textContent = p.target === null ? '知道了' : '我自己選';
     no.onclick = function () { box.parentNode.removeChild(box); };
